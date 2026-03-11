@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Catálogo da Biblioteca</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+padding:20px;
+}
+
+h1{
+color:#333;
+}
+
+input{
+padding:10px;
+width:300px;
+margin-bottom:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #ddd;
+text-align:left;
+}
+
+th{
+background:#2c3e50;
+color:white;
+}
+
+.disponivel{
+color:green;
+font-weight:bold;
+}
+
+.emprestado{
+color:red;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>📚 Catálogo da Biblioteca</h1>
+
+<input 
+id="busca"
+placeholder="Buscar por título, autor ou categoria"
+onkeyup="buscarLivros()"
+>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Título</th>
+<th>Autor</th>
+<th>Categoria</th>
+<th>Ano</th>
+<th>Estante</th>
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tabelaLivros">
+
+</tbody>
+
+</table>
+
+<script>
+
+const SUPABASE_URL = "https://jgifimwxiycowobpkjom.supabase.co"
+const SUPABASE_KEY = "sb_publishable_Z28DzvOwQvA9HG0OkGRNmg_2_n7OuzD"
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+)
+
+let todosLivros = []
+
+
+
+async function carregarLivros(){
+
+let {data,error} = await supabaseClient
+.from("livros")
+.select("*")
+.order("titulo")
+
+todosLivros = data
+
+mostrarLivros(data)
+
+}
+
+
+
+function mostrarLivros(lista){
+
+let tabela = document.getElementById("tabelaLivros")
+
+tabela.innerHTML=""
+
+lista.forEach(l => {
+
+tabela.innerHTML += `
+
+<tr>
+
+<td>${l.titulo}</td>
+
+<td>${l.autor}</td>
+
+<td>${l.categoria || "-"}</td>
+
+<td>${l.ano || "-"}</td>
+
+<td>${l.estante || "-"}</td>
+
+<td class="${
+l.status === "Disponível"
+? "disponivel"
+: "emprestado"
+}">
+
+${l.status}
+
+</td>
+
+</tr>
+
+`
+
+})
+
+}
+
+
+
+function buscarLivros(){
+
+let termo = document
+.getElementById("busca")
+.value
+.toLowerCase()
+
+let filtrados = todosLivros.filter(l =>
+
+(l.titulo || "").toLowerCase().includes(termo) ||
+(l.autor || "").toLowerCase().includes(termo) ||
+(l.categoria || "").toLowerCase().includes(termo)
+
+)
+
+mostrarLivros(filtrados)
+
+}
+
+
+
+carregarLivros()
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Painel Administrativo</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+padding:30px;
+}
+
+h1{
+color:#2c3e50;
+}
+
+.menu{
+margin-bottom:30px;
+}
+
+.menu a{
+margin-right:15px;
+padding:10px 15px;
+background:#2c3e50;
+color:white;
+text-decoration:none;
+border-radius:6px;
+}
+
+.cards{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 6px rgba(0,0,0,0.1);
+width:200px;
+}
+
+.numero{
+font-size:32px;
+font-weight:bold;
+margin-top:10px;
+color:#27ae60;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>📊 Painel da Biblioteca</h1>
+
+<div class="menu">
+
+<a href="catalogo.html">📚 Catálogo</a>
+
+<a href="admin.html">➕ Cadastrar Livro</a>
+
+<a href="emprestimos.html">📖 Empréstimos</a>
+
+<a href="leitores.html">👨‍🎓 Leitores</a>
+
+</div>
+
+<div class="cards">
+
+<div class="card">
+Total de Livros
+<div id="totalLivros" class="numero">0</div>
+</div>
+
+<div class="card">
+Livros Emprestados
+<div id="emprestados" class="numero">0</div>
+</div>
+
+<div class="card">
+Livros Disponíveis
+<div id="disponiveis" class="numero">0</div>
+</div>
+
+<div class="card">
+Livros Atrasados
+<div id="atrasados" class="numero">0</div>
+</div>
+
+<div class="card">
+Leitores Cadastrados
+<div id="totalLeitores" class="numero">0</div>
+</div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL = "https://jgifimwxiycowobpkjom.supabase.co"
+const SUPABASE_KEY = "sb_publishable_Z28DzvOwQvA9HG0OkGRNmg_2_n7OuzD"
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+)
+
+
+
+async function carregarPainel(){
+
+let {data:livros} = await supabaseClient
+.from("livros")
+.select("*")
+
+let {data:emprestimos} = await supabaseClient
+.from("emprestimos")
+.select("*")
+
+let {data:leitores} = await supabaseClient
+.from("leitores")
+.select("*")
+
+let hoje = new Date()
+
+let emprestados = emprestimos.filter(e => e.status === "Emprestado")
+
+let atrasados = emprestados.filter(e => {
+
+let devolucao = new Date(e.data_devolucao)
+
+return devolucao < hoje
+
+})
+
+let disponiveis = livros.filter(l => l.status === "Disponível")
+
+
+
+document.getElementById("totalLivros").innerHTML = livros.length
+
+document.getElementById("emprestados").innerHTML = emprestados.length
+
+document.getElementById("disponiveis").innerHTML = disponiveis.length
+
+document.getElementById("atrasados").innerHTML = atrasados.length
+
+document.getElementById("totalLeitores").innerHTML = leitores.length
+
+}
+
+
+
+carregarPainel()
+
+</script>
+
+</body>
+</html>

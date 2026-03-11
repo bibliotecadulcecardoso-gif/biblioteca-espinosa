@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+
+<meta charset="UTF-8">
+<title>Leitores - Biblioteca Municipal</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f2f2f2;
+padding:20px;
+}
+
+h1{
+color:#333;
+}
+
+input{
+padding:10px;
+margin:5px;
+width:200px;
+}
+
+button{
+padding:10px;
+margin:5px;
+cursor:pointer;
+}
+
+.card{
+background:white;
+padding:15px;
+margin-bottom:10px;
+border-radius:8px;
+box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>👨‍🎓 Cadastro de Leitores</h1>
+
+<h2>Novo leitor</h2>
+
+<input id="nome" placeholder="Nome">
+
+<input id="telefone" placeholder="Telefone">
+
+<input id="email" placeholder="Email">
+
+<input id="matricula" placeholder="Matrícula">
+
+<br>
+
+<button onclick="salvar()">Salvar</button>
+
+<button onclick="limpar()">Limpar</button>
+
+<hr>
+
+<h2>Leitores cadastrados</h2>
+
+<div id="lista"></div>
+
+<script>
+
+const SUPABASE_URL = "https://jgifimwxiycowobpkjom.supabase.co"
+const SUPABASE_KEY = "sb_publishable_Z28DzvOwQvA9HG0OkGRNmg_2_n7OuzD"
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+)
+
+let leitorEditando = null
+
+
+
+function limpar(){
+
+document.getElementById("nome").value=""
+document.getElementById("telefone").value=""
+document.getElementById("email").value=""
+document.getElementById("matricula").value=""
+
+leitorEditando = null
+
+}
+
+
+
+async function salvar(){
+
+let nome = document.getElementById("nome").value
+let telefone = document.getElementById("telefone").value
+let email = document.getElementById("email").value
+let matricula = document.getElementById("matricula").value
+
+if(!nome){
+
+alert("Informe o nome do leitor")
+return
+
+}
+
+if(leitorEditando){
+
+await supabaseClient
+.from("leitores")
+.update({
+
+nome:nome,
+telefone:telefone,
+email:email,
+matricula:matricula
+
+})
+.eq("id",leitorEditando)
+
+alert("Leitor atualizado")
+
+}else{
+
+await supabaseClient
+.from("leitores")
+.insert([{
+
+nome:nome,
+telefone:telefone,
+email:email,
+matricula:matricula
+
+}])
+
+alert("Leitor cadastrado")
+
+}
+
+limpar()
+
+listar()
+
+}
+
+
+
+async function editar(id){
+
+let {data} = await supabaseClient
+.from("leitores")
+.select("*")
+.eq("id",id)
+.single()
+
+document.getElementById("nome").value=data.nome
+document.getElementById("telefone").value=data.telefone
+document.getElementById("email").value=data.email
+document.getElementById("matricula").value=data.matricula
+
+leitorEditando = id
+
+}
+
+
+
+async function excluir(id){
+
+if(!confirm("Excluir leitor?")) return
+
+await supabaseClient
+.from("leitores")
+.delete()
+.eq("id",id)
+
+listar()
+
+}
+
+
+
+async function listar(){
+
+let {data,error} = await supabaseClient
+.from("leitores")
+.select("*")
+.order("nome")
+
+let div = document.getElementById("lista")
+
+div.innerHTML=""
+
+data.forEach(l=>{
+
+div.innerHTML+=`
+
+<div class="card">
+
+<b>${l.nome}</b><br>
+
+Telefone: ${l.telefone || "-"}<br>
+
+Email: ${l.email || "-"}<br>
+
+Matrícula: ${l.matricula || "-"}<br>
+
+<br>
+
+<button onclick="editar(${l.id})">Editar</button>
+
+<button onclick="excluir(${l.id})">Excluir</button>
+
+</div>
+
+`
+
+})
+
+}
+
+
+
+listar()
+
+</script>
+
+</body>
+</html>

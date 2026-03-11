@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "titulo": "Dom Casmurro",
+    "autor": "Machado de Assis",
+    "categoria": "Literatura Brasileira",
+    "ano": 1899,
+    "editora": "Garnier",
+    "status": "Disponível",
+    "estante": "A1"
+  },
+  {
+    "id": 2,
+    "titulo": "O Pequeno Príncipe",
+    "autor": "Antoine de Saint-Exupéry",
+    "categoria": "Infantil",
+    "ano": 1943,
+    "editora": "Reynal & Hitchcock",
+    "status": "Disponível",
+    "estante": "B2"
+  },
+  {
+    "id": 3,
+    "titulo": "Vidas Secas",
+    "autor": "Graciliano Ramos",
+    "categoria": "Literatura Brasileira",
+    "ano": 1938,
+    "editora": "José Olympio",
+    "status": "Emprestado",
+    "estante": "A3"
+  }
+]

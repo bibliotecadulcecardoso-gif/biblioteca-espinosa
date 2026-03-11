@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Carteirinha do Leitor</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+padding:20px;
+text-align:center;
+}
+
+.card{
+
+width:350px;
+background:white;
+padding:20px;
+border-radius:10px;
+margin:auto;
+box-shadow:0 0 8px rgba(0,0,0,0.2);
+
+}
+
+h2{
+margin-bottom:10px;
+}
+
+#qrcode{
+margin-top:20px;
+}
+
+button{
+padding:10px;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🪪 Carteirinha do Leitor</h1>
+
+<input id="matricula" placeholder="Digite a matrícula do leitor">
+
+<button onclick="gerarCarteirinha()">Gerar Carteirinha</button>
+
+<br><br>
+
+<div class="card" id="card" style="display:none;">
+
+<h2 id="nome"></h2>
+
+<div id="info"></div>
+
+<div id="qrcode"></div>
+
+<button onclick="window.print()">Imprimir Carteirinha</button>
+
+</div>
+
+<script>
+
+const SUPABASE_URL = "https://jgifimwxiycowobpkjom.supabase.co"
+const SUPABASE_KEY = "sb_publishable_Z28DzvOwQvA9HG0OkGRNmg_2_n7OuzD"
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+)
+
+
+
+async function gerarCarteirinha(){
+
+let matricula = document.getElementById("matricula").value
+
+let {data,error} = await supabaseClient
+.from("leitores")
+.select("*")
+.eq("matricula",matricula)
+.single()
+
+if(!data){
+
+alert("Leitor não encontrado")
+return
+
+}
+
+document.getElementById("card").style.display="block"
+
+document.getElementById("nome").innerHTML=data.nome
+
+document.getElementById("info").innerHTML=
+"Email: "+(data.email || "-")+"<br>"+
+"Telefone: "+(data.telefone || "-")+"<br>"+
+"Matrícula: "+data.matricula
+
+
+document.getElementById("qrcode").innerHTML=""
+
+QRCode.toCanvas(document.getElementById("qrcode"), data.matricula)
+
+}
+
+</script>
+
+</body>
+</html>

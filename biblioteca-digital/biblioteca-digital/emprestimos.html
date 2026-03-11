@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+
+<meta charset="UTF-8">
+<title>Empréstimos da Biblioteca</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f4f4f4;
+padding:20px;
+}
+
+h1{
+color:#333;
+}
+
+input,select,button{
+padding:10px;
+margin:5px;
+}
+
+.emprestimo{
+background:white;
+padding:15px;
+margin-bottom:10px;
+border-radius:8px;
+box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+
+.atrasado{
+color:red;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>📚 Sistema de Empréstimos</h1>
+
+<h2>Novo Empréstimo</h2>
+
+<input id="aluno" placeholder="Nome do leitor">
+
+<br>
+
+<input id="codigo" placeholder="Escanear código de barras">
+<button onclick="buscarLivro()">Buscar Livro</button>
+
+<br>
+
+<select id="livroSelect"></select>
+
+<br>
+
+<button onclick="registrarEmprestimo()">Registrar Empréstimo</button>
+
+<hr>
+
+<h2>Lista de Empréstimos</h2>
+
+<div id="listaEmprestimos"></div>
+
+<script>
+
+const SUPABASE_URL = "https://jgifimwxiycowobpkjom.supabase.co"
+const SUPABASE_KEY = "sb_publishable_Z28DzvOwQvA9HG0OkGRNmg_2_n7OuzD"
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+)
+
+
+// CARREGAR LIVROS DISPONÍVEIS
+
+async function carregarLivros(){
+
+let {data,error} = await supabaseClient
+.from("livros")
+.select("*")
+.eq("status","Disponível")
+.order("titulo")
+
+let select = document.getElementById("livroSelect")
+
+select.innerHTML=""
+
+data.forEach(l=>{
+
+let op = document.createElement("option")
+
+op.value = l.id
+op.textContent = l.titulo + " - " + l.autor
+
+select.appendChild(op)
+
+})
+
+}
+
+
+
+// BUSCAR LIVRO PELO CÓDIGO DE BARRAS
+
+async function buscarLivro(){
+
+let codigo = document.getElementById("codigo").value
+
+let {data,error} = await supabaseClient
+.from("livros")
+.select("*")
+.eq("codigo_barras",codigo)
+.single()
+
+if(error || !data){
+
+alert("Livro não encontrado")
+return
+
+}
+
+document.getElementById("livroSelect").value = data.id
+
+alert("Livro encontrado: "+data.titulo)
+
+}
+
+
+
+// REGISTRAR EMPRÉSTIMO
+
+async function registrarEmprestimo(){
+
+let aluno = document.getElementById("aluno").value
+let livro_id = document.getElementById("livroSelect").value
+
+if(!aluno){
+
+alert("Informe o leitor")
+return
+
+}
+
+let hoje = new Date()
+
+let devolucao = new Date()
+
+devolucao.setDate(hoje.getDate()+7)
+
+let data_emprestimo = hoje.toISOString().split("T")[0]
+
+let data_devolucao = devolucao.toISOString().split("T")[0]
+
+let {error} = await supabaseClient
+.from("emprestimos")
+.insert([{
+
+aluno: aluno,
+livro_id: livro_id,
+data_emprestimo: data_emprestimo,
+data_devolucao: data_devolucao,
+status:"Emprestado"
+
+}])
+
+if(error){
+
+alert("Erro ao registrar empréstimo")
+console.log(error)
+return
+
+}
+
+
+// ALTERAR STATUS DO LIVRO
+
+await supabaseClient
+.from("livros")
+.update({status:"Emprestado"})
+.eq("id",livro_id)
+
+alert("Empréstimo registrado com sucesso")
+
+carregarLivros()
+carregarEmprestimos()
+
+}
+
+
+
+// VERIFICAR ATRASO
+
+function verificarAtraso(data){
+
+let hoje = new Date()
+
+let devolucao = new Date(data)
+
+return hoje > devolucao
+
+}
+
+
+
+// DEVOLVER LIVRO
+
+async function devolverLivro(id,livro_id){
+
+await supabaseClient
+.from("emprestimos")
+.update({status:"Devolvido"})
+.eq("id",id)
+
+await supabaseClient
+.from("livros")
+.update({status:"Disponível"})
+.eq("id",livro_id)
+
+carregarEmprestimos()
+carregarLivros()
+
+}
+
+
+
+// LISTAR EMPRÉSTIMOS
+
+async function carregarEmprestimos(){
+
+let {data,error} = await supabaseClient
+.from("emprestimos")
+.select("*, livros(titulo,autor)")
+.order("data_emprestimo",{ascending:false})
+
+let div = document.getElementById("listaEmprestimos")
+
+div.innerHTML=""
+
+data.forEach(e=>{
+
+let atraso = verificarAtraso(e.data_devolucao)
+
+div.innerHTML += `
+
+<div class="emprestimo">
+
+<b>${e.livros.titulo}</b><br>
+
+Autor: ${e.livros.autor}<br>
+
+Leitor: ${e.aluno}<br>
+
+Empréstimo: ${e.data_emprestimo}<br>
+
+Devolução prevista: ${e.data_devolucao}<br>
+
+Status: ${
+atraso && e.status=="Emprestado"
+? "<span class='atrasado'>ATRASADO</span>"
+: e.status
+}
+
+<br><br>
+
+${
+e.status=="Emprestado"
+? `<button onclick="devolverLivro('${e.id}','${e.livro_id}')">Registrar Devolução</button>`
+: ""
+}
+
+</div>
+
+`
+
+})
+
+}
+
+
+
+carregarLivros()
+carregarEmprestimos()
+
+</script>
+
+</body>
+</html>

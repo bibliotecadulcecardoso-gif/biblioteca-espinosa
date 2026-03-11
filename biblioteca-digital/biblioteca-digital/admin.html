@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Painel Administrativo - Biblioteca Espinosa</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<style>
+body{
+font-family: Arial;
+margin:40px;
+background:#f4f6f8;
+}
+
+h1{
+color:#2c3e50;
+}
+
+input{
+padding:8px;
+margin:5px;
+width:250px;
+}
+
+button{
+padding:8px 15px;
+margin:5px;
+cursor:pointer;
+background:#2c7be5;
+color:white;
+border:none;
+border-radius:4px;
+}
+
+button:hover{
+background:#1a5fcc;
+}
+
+.card{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:6px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+
+<body>
+
+<h1>Painel Administrativo</h1>
+
+<h2>Login</h2>
+
+<input id="email" placeholder="Email"><br>
+<input id="senha" type="password" placeholder="Senha"><br>
+
+<button onclick="login()">Entrar</button>
+
+<hr>
+
+<h2>Cadastro / Edição de Livro</h2>
+
+<input id="titulo" placeholder="Título"><br>
+<input id="autor" placeholder="Autor"><br>
+<input id="categoria" placeholder="Categoria"><br>
+<input id="ano" placeholder="Ano"><br>
+<input id="estante" placeholder="Estante"><br>
+<input id="status" placeholder="Status"><br>
+
+<button onclick="salvarLivro()">Salvar</button>
+
+<hr>
+
+<h2>Livros Cadastrados</h2>
+
+<div id="lista"></div>
+
+<script>
+
+const SUPABASE_URL = "https://jgifimwxiycowobpkjom.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Z28DzvOwQvA9HG0OkGRNmg_2_n7OuzD";
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let editandoId = null;
+
+async function login(){
+
+const email = document.getElementById("email").value;
+const senha = document.getElementById("senha").value;
+
+const { error } = await client.auth.signInWithPassword({
+email: email,
+password: senha
+});
+
+if(error){
+alert("Erro no login");
+console.error(error);
+return;
+}
+
+alert("Login realizado com sucesso");
+
+carregarLivros();
+
+}
+
+async function salvarLivro(){
+
+const titulo = document.getElementById("titulo").value;
+const autor = document.getElementById("autor").value;
+const categoria = document.getElementById("categoria").value;
+const ano = document.getElementById("ano").value;
+const estante = document.getElementById("estante").value;
+const status = document.getElementById("status").value;
+
+if(!titulo){
+alert("Digite o título do livro");
+return;
+}
+
+if(editandoId){
+
+await client
+.from("livros")
+.update({
+titulo,
+autor,
+categoria,
+ano,
+estante,
+status
+})
+.eq("id", editandoId);
+
+editandoId = null;
+
+}else{
+
+await client
+.from("livros")
+.insert([
+{
+titulo,
+autor,
+categoria,
+ano,
+estante,
+status
+}
+]);
+
+}
+
+limparCampos();
+
+carregarLivros();
+
+}
+
+function limparCampos(){
+
+document.getElementById("titulo").value="";
+document.getElementById("autor").value="";
+document.getElementById("categoria").value="";
+document.getElementById("ano").value="";
+document.getElementById("estante").value="";
+document.getElementById("status").value="";
+
+}
+
+async function carregarLivros(){
+
+const { data, error } = await client
+.from("livros")
+.select("*")
+.order("titulo");
+
+const div = document.getElementById("lista");
+
+div.innerHTML="";
+
+if(error){
+console.error(error);
+div.innerHTML="Erro ao carregar livros";
+return;
+}
+
+if(!data || data.length==0){
+div.innerHTML="Nenhum livro cadastrado";
+return;
+}
+
+data.forEach(livro=>{
+
+div.innerHTML += `
+<div class="card">
+<b>${livro.titulo}</b><br>
+Autor: ${livro.autor || ""}<br>
+Categoria: ${livro.categoria || ""}<br>
+Ano: ${livro.ano || ""}<br>
+Estante: ${livro.estante || ""}<br>
+Status: ${livro.status || ""}<br><br>
+
+<button onclick='editar(${JSON.stringify(livro)})'>Editar</button>
+
+<button onclick='excluir(${livro.id})'>Excluir</button>
+
+</div>
+`;
+
+});
+
+}
+
+function editar(livro){
+
+document.getElementById("titulo").value = livro.titulo;
+document.getElementById("autor").value = livro.autor;
+document.getElementById("categoria").value = livro.categoria;
+document.getElementById("ano").value = livro.ano;
+document.getElementById("estante").value = livro.estante;
+document.getElementById("status").value = livro.status;
+
+editandoId = livro.id;
+
+}
+
+async function excluir(id){
+
+if(!confirm("Excluir livro?")) return;
+
+await client
+.from("livros")
+.delete()
+.eq("id", id);
+
+carregarLivros();
+
+}
+
+</script>
+
+</body>
+</html>

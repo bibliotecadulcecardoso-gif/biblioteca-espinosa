@@ -1,0 +1,45 @@
+body{
+font-family: Arial;
+background:#f2f4f7;
+margin:0;
+}
+
+header{
+background:#2c7a3f;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+nav a{
+color:white;
+margin:10px;
+text-decoration:none;
+font-weight:bold;
+}
+
+.hero{
+text-align:center;
+padding:50px;
+}
+
+.mascote{
+width:250px;
+}
+
+.botao{
+background:#ffcc00;
+padding:12px 25px;
+border-radius:8px;
+text-decoration:none;
+color:black;
+font-weight:bold;
+}
