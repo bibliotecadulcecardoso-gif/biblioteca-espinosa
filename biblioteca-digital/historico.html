@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Histórico Mensal</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+padding:30px;
+}
+
+h1{
+color:#2c3e50;
+}
+
+table{
+width:600px;
+background:white;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#2c3e50;
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>📅 Histórico Mensal de Empréstimos</h1>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Mês</th>
+<th>Total de Empréstimos</th>
+
+</tr>
+
+</thead>
+
+<tbody id="historicoTabela">
+
+</tbody>
+
+</table>
+
+<script>
+
+const SUPABASE_URL = "https://jgifimwxiycowobpkjom.supabase.co
+const SUPABASE_KEY = "sb_publishable_Z28DzvOwQvA9HG0OkGRNmg_2_n7OuzD"
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+)
+
+async function carregarHistorico(){
+
+let {data:emprestimos, error} = await supabaseClient
+.from("emprestimos")
+.select("data_emprestimo")
+
+if(error){
+alert("Erro ao carregar histórico")
+return
+}
+
+let meses = {}
+
+emprestimos.forEach(e => {
+
+let data = new Date(e.data_emprestimo)
+
+let mes = data.getMonth() + 1
+let ano = data.getFullYear()
+
+let chave = mes + "/" + ano
+
+if(!meses[chave]) meses[chave] = 0
+
+meses[chave]++
+
+})
+
+let tabela = document.getElementById("historicoTabela")
+
+for(let mes in meses){
+
+let linha = document.createElement("tr")
+
+linha.innerHTML = `
+<td>${mes}</td>
+<td>${meses[mes]}</td>
+`
+
+tabela.appendChild(linha)
+
+}
+
+}
+
+carregarHistorico()
+
+</script>
+
+</body>
+
+</html>

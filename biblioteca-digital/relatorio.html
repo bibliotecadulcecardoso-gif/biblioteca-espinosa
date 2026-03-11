@@ -1,0 +1,36 @@
+<button onclick="gerarRelatorio()">Gerar Relatório</button>
+
+<script>
+
+async function gerarRelatorio(){
+
+let {data} = await supabase
+.from("livros")
+.select("*")
+
+let texto="RELATÓRIO DA BIBLIOTECA\n\n"
+
+data.forEach(l=>{
+
+texto+=`
+Título: ${l.titulo}
+Autor: ${l.autor}
+Categoria: ${l.categoria}
+Ano: ${l.ano}
+Estante: ${l.estante}
+Status: ${l.status}
+
+`
+
+})
+
+let blob = new Blob([texto],{type:"text/plain"})
+let link = document.createElement("a")
+
+link.href = URL.createObjectURL(blob)
+link.download="relatorio_biblioteca.txt"
+link.click()
+
+}
+
+</script>
